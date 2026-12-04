@@ -10,10 +10,7 @@ class BlogsController < ApplicationController
   end
 
   def show
-    blog = Blog.find(params[:id])
-    raise ActiveRecord::RecordNotFound, 'Not Found' if blog.secret? && !blog.owned_by?(current_user)
-
-    @blog = blog
+    @blog = Blog.published.or(Blog.where(user: current_user)).find(params[:id])
   end
 
   def new
