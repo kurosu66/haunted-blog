@@ -3,14 +3,18 @@
 class BlogsController < ApplicationController
   skip_before_action :authenticate_user!, only: %i[index show]
 
-  before_action :set_blog, only: %i[show]
   before_action :set_own_blog, only: %i[edit update destroy]
 
   def index
     @blogs = Blog.search(params[:term]).published.default_order
   end
 
-  def show; end
+  def show
+    blog = Blog.find(params[:id])
+    raise ActiveRecord::RecordNotFound, 'Not Found' if blog.secret? && !blog.owned_by?(current_user)
+
+    @blog = blog
+  end
 
   def new
     @blog = Blog.new
@@ -43,13 +47,6 @@ class BlogsController < ApplicationController
   end
 
   private
-
-  def set_blog
-    blog = Blog.find(params[:id])
-    raise ActiveRecord::RecordNotFound, 'Not Found' if blog.secret? && !blog.owned_by?(current_user)
-
-    @blog = blog
-  end
 
   def set_own_blog
     @blog = current_user.blogs.find(params[:id])
